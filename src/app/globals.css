@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ==========================================================================
+   SoleCraft Design System — Warm Minimalist Editorial (Stitch Sync)
+   Layer 1: Primitives → Layer 2: Semantic → Layer 3: Component Tokens
+   ========================================================================== */
+
+:root {
+  /* --- Typography Variables --- */
+  --font-plus-jakarta: "Plus Jakarta Sans";
+  --font-caveat: "Caveat";
+
+  /* --- Layer 1: Primitive Palette --- */
+  --sc-walnut-600: #6e543e;
+  --sc-walnut-700: #584230;
+  --sc-oat-300: #ddd6cc;
+  --sc-taupe-slate: #6a645d;
+  --sc-white: #ffffff;
+  --sc-alabaster: #f7f5f2;
+  --sc-stone-beige: #f4f1ec;
+  --sc-warm-linen: #ebe6df;
+  --sc-hairline: #e8e3dc;
+  --sc-hairline-strong: #d8d1c7;
+  --sc-charcoal: #1f1d1a;
+  --sc-neutral-gray: #6e6963;
+  --sc-muted-eyebrow: #5c5751;
+
+  /* Semantic Status Primitives */
+  --sc-ready-green: #2e6f40;
+  --sc-ready-bg: #eef5f0;
+  --sc-ready-border: #cde0d2;
+  --sc-po-amber: #b45309;
+  --sc-po-bg: #fcf4eb;
+  --sc-po-border: #edd7be;
+  --sc-error-red: #b91c1c;
+  --sc-error-bg: #fdf2f2;
+  --sc-error-border: #f3caca;
+  --sc-rating-gold: #d99b26;
+
+  /* --- Layer 2: Semantic Tokens --- */
+  --background: var(--sc-white);
+  --background-alt: var(--sc-alabaster);
+  --foreground: var(--sc-charcoal);
+  --surface: var(--sc-stone-beige);
+  --surface-accent: var(--sc-warm-linen);
+  --surface-dark: var(--sc-taupe-slate);
+  --surface-elevated: var(--sc-white);
+
+  --card: var(--sc-white);
+  --card-foreground: var(--sc-charcoal);
+  --popover: var(--sc-white);
+  --popover-foreground: var(--sc-charcoal);
+
+  --primary: var(--sc-walnut-600);
+  --primary-hover: var(--sc-walnut-700);
+  --primary-foreground: var(--sc-white);
+
+  --secondary: var(--sc-oat-300);
+  --secondary-foreground: var(--sc-charcoal);
+
+  --accent: var(--sc-walnut-600);
+  --accent-foreground: var(--sc-white);
+
+  --muted: var(--sc-stone-beige);
+  --muted-foreground: var(--sc-neutral-gray);
+  --text-muted: var(--sc-muted-eyebrow);
+
+  --destructive: var(--sc-error-red);
+  --destructive-foreground: var(--sc-white);
+
+  --border: var(--sc-hairline);
+  --border-strong: var(--sc-hairline-strong);
+  --input: var(--sc-hairline);
+  --ring: var(--sc-walnut-600);
+
+  --rating: var(--sc-rating-gold);
+
+  /* --- Layer 3: Component & Status Badge Tokens --- */
+  --badge-ready-bg: var(--sc-ready-bg);
+  --badge-ready-fg: var(--sc-ready-green);
+  --badge-ready-border: var(--sc-ready-border);
+
+  --badge-po-bg: var(--sc-po-bg);
+  --badge-po-fg: var(--sc-po-amber);
+  --badge-po-border: var(--sc-po-border);
+
+  --badge-deal-bg: var(--sc-error-bg);
+  --badge-deal-fg: var(--sc-error-red);
+  --badge-deal-border: var(--sc-error-border);
+
+  /* --- Radius Scale (Flat Tonal Editorial) --- */
+  --radius: 0.375rem; /* 6px */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-alt: var(--background-alt);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-accent: var(--surface-accent);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-text-muted: var(--text-muted);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rating: var(--rating);
+
+  --color-badge-ready-bg: var(--badge-ready-bg);
+  --color-badge-ready-fg: var(--badge-ready-fg);
+  --color-badge-ready-border: var(--badge-ready-border);
+  --color-badge-po-bg: var(--badge-po-bg);
+  --color-badge-po-fg: var(--badge-po-fg);
+  --color-badge-po-border: var(--badge-po-border);
+  --color-badge-deal-bg: var(--badge-deal-bg);
+  --color-badge-deal-fg: var(--badge-deal-fg);
+  --color-badge-deal-border: var(--badge-deal-border);
+
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: var(--font-caveat), cursive;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary selection:text-primary-foreground;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight text-foreground;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    @apply cursor-pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
