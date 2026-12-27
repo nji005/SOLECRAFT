@@ -42,10 +42,65 @@ export function HomepageProductShowcase({
         ? "/products?sort=newest"
         : "/collections/steal-deal";
 
+  const tabs: Array<{ id: ShowcaseTab; label: string }> = [
+    { id: "bestsellers", label: "Terlaris" },
+    { id: "newest", label: "Terbaru" },
+    { id: "deals", label: "Steal Deal" },
+  ];
+
   return (
-    <section id="bestsellers" className="w-full bg-background pb-[72px]">
-      <div className="mx-auto w-full max-w-[1520px] px-6 lg:px-10 xl:px-12">
-        <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section
+      id="bestsellers"
+      aria-labelledby="bestseller-heading"
+      className="w-full border-b border-border bg-background-alt px-4 py-8 lg:border-b-0 lg:bg-background lg:px-0 lg:py-0 lg:pb-[72px]"
+    >
+      <div className="mx-auto w-full max-w-[1520px] lg:px-10 xl:px-12">
+        {/* Mobile Header + 44px Underline Tabs (< lg) */}
+        <div className="mb-4 lg:hidden">
+          <p className="mb-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
+            PILIHAN UTAMA
+          </p>
+          <h2
+            id="bestseller-heading"
+            className="mb-3 font-display text-[19px] font-semibold text-foreground"
+          >
+            {activeTab === "bestsellers"
+              ? "Produk Terlaris"
+              : activeTab === "newest"
+                ? "Produk Terbaru"
+                : "Pilihan Steal Deal"}
+          </h2>
+
+          <div
+            role="tablist"
+            aria-label="Filter produk"
+            className="flex items-center gap-4 border-b border-border"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "-mb-px min-h-[44px] border-b-2 pb-2 text-xs transition-colors",
+                    isActive
+                      ? "border-primary font-semibold text-foreground"
+                      : "border-transparent font-medium text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop Header + Tabs (lg:, unchanged) */}
+        <div className="mb-12 hidden flex-row items-end justify-between gap-4 lg:flex">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-semibold tracking-[0.12em] text-text-muted uppercase">
               {activeTab === "bestsellers"
@@ -69,11 +124,7 @@ export function HomepageProductShowcase({
               aria-label="Filter koleksi unggulan"
               className="flex items-center gap-4 border-b border-border"
             >
-              {[
-                { id: "bestsellers" as const, label: "Terlaris" },
-                { id: "newest" as const, label: "Terbaru" },
-                { id: "deals" as const, label: "Steal Deal" },
-              ].map((tab) => {
+              {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
                   <button
@@ -108,7 +159,8 @@ export function HomepageProductShowcase({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Product Grid: 2 cols (gap-3) on mobile, 4 cols (gap-6) on desktop */}
+        <div className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4 lg:gap-6">
           {products.map((product) => (
             <ProductCard
               key={product.id}

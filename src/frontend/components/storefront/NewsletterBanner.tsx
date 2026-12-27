@@ -50,20 +50,40 @@ export function NewsletterBanner() {
   }
 
   return (
-    <section className="w-full border-t border-border bg-surface-accent py-[72px]">
-      <div className="mx-auto grid w-full max-w-[1520px] grid-cols-1 items-center gap-8 px-6 lg:grid-cols-12 lg:px-10 xl:px-12">
-        {/* Left 7 Columns: Copy & Form */}
-        <div className="flex flex-col gap-4 lg:col-span-7">
-          <h2 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.015em] text-foreground">
-            Bergabung dengan Komunitas SoleCraft
+    <section
+      aria-labelledby="newsletter-heading"
+      className="w-full border-t border-border bg-surface-accent px-4 py-7 lg:px-0 lg:py-[72px]"
+    >
+      <div className="mx-auto grid w-full max-w-[1520px] grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8 lg:px-10 xl:px-12">
+        {/* Left 7 Columns (and Full Width on Mobile) */}
+        <div className="flex flex-col lg:col-span-7 lg:gap-4">
+          <p className="mb-1 text-[11px] font-semibold tracking-widest text-foreground uppercase lg:hidden">
+            BERITA &amp; RESTOCK
+          </p>
+
+          <h2
+            id="newsletter-heading"
+            className="mb-1 font-display text-[19px] font-semibold leading-snug text-foreground lg:mb-0 lg:text-[30px] lg:leading-[1.2] lg:tracking-[-0.015em]"
+          >
+            <span className="lg:hidden">Gabung Daftar Kabar SoleCraft</span>
+            <span className="hidden lg:inline">
+              Bergabung dengan Komunitas SoleCraft
+            </span>
           </h2>
-          <p className="max-w-lg text-[15px] leading-[1.6] text-foreground">
-            Dapatkan kabar mingguan seputar restock ukuran, kurasi Steal Deal,
-            dan rilisan terbaru—tanpa spam.
+
+          <p className="mb-4 max-w-lg text-sm leading-relaxed text-foreground text-pretty lg:mb-0 lg:text-[15px] lg:leading-[1.6]">
+            <span className="lg:hidden">
+              Dapatkan kabar restock ukuran, Steal Deal pilihan, dan kode promo
+              WELCOME150K.
+            </span>
+            <span className="hidden lg:inline">
+              Dapatkan kabar mingguan seputar restock ukuran, kurasi Steal Deal,
+              dan rilisan terbaru—tanpa spam.
+            </span>
           </p>
 
           {subscribed ? (
-            <div className="mt-2 max-w-lg rounded-[6px] border border-border bg-background p-5">
+            <div className="mt-1 max-w-lg rounded-[6px] border border-border bg-background p-4 lg:mt-2 lg:p-5">
               <div className="flex items-center gap-2 text-badge-ready-fg">
                 <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="text-sm font-semibold">
@@ -79,7 +99,7 @@ export function NewsletterBanner() {
                 <button
                   type="button"
                   onClick={copyVoucher}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:text-primary"
+                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-foreground hover:text-primary"
                 >
                   {copied ? (
                     <>
@@ -99,7 +119,7 @@ export function NewsletterBanner() {
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
-              className="flex max-w-lg flex-col gap-2 pt-2 sm:flex-row sm:items-center"
+              className="mb-3 flex w-full max-w-lg flex-col gap-2 lg:mb-0 lg:flex-row lg:items-center lg:pt-2"
             >
               <label htmlFor="newsletter-email" className="sr-only">
                 Alamat email
@@ -108,35 +128,41 @@ export function NewsletterBanner() {
                 id="newsletter-email"
                 type="email"
                 autoComplete="email"
-                placeholder="Masukkan alamat email Anda"
+                placeholder="nama@email.com"
                 aria-invalid={Boolean(errors.email || serverError)}
                 {...register("email")}
-                className="h-11 flex-1 rounded-[4px] border border-border bg-background px-4 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="h-11 w-full rounded-[4px] border border-border bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 lg:flex-1 lg:text-[15px]"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-11 shrink-0 rounded-[4px] bg-primary px-6 text-[12px] font-semibold tracking-[0.12em] text-primary-foreground uppercase transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
+                className="min-h-[44px] w-full shrink-0 rounded-[4px] bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 lg:h-11 lg:w-auto lg:text-[12px] lg:tracking-[0.12em] lg:uppercase"
               >
-                {isSubmitting ? "MENGIRIM..." : "BERLANGGANAN"}
+                {isSubmitting ? "Mengirim..." : "Berlangganan"}
               </button>
             </form>
           )}
+
           {(errors.email || serverError) && !subscribed && (
-            <p role="alert" className="text-xs font-medium text-destructive">
+            <p role="alert" className="mb-2 text-xs font-medium text-destructive lg:mb-0">
               {errors.email?.message ?? serverError}
             </p>
           )}
+
+          {/* Mobile Centered Caveat Script Accent */}
+          <p className="text-center font-editorial text-[20px] leading-[1.2] text-primary lg:hidden">
+            Pasangan segar, rilis tenang
+          </p>
         </div>
 
-        {/* Right 5 Columns: 4:3 Sneaker Box Photo + Below-Right Rotated Script */}
-        <div className="relative flex flex-col items-end gap-1 lg:col-span-5">
+        {/* Desktop Right 5 Columns: 4:3 Sneaker Box Photo + Below-Right Rotated Script */}
+        <div className="relative hidden flex-col items-end gap-1 lg:col-span-5 lg:flex">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-border bg-surface">
             <Image
               src="/images/stitch/newsletter-box.webp"
               alt="Kotak sneaker minimalis SoleCraft dengan sentuhan alami"
               fill
-              sizes="(max-width: 1024px) 100vw, 40vw"
+              sizes="40vw"
               className="object-cover"
             />
           </div>
