@@ -77,6 +77,7 @@ function getStatusPresentation(order: SerializedOrder): {
   label: string;
   textClass: string;
   dotClass: string;
+  mobilePillClass: string;
 } {
   const hasPo = order.items.some((i) => i.availabilityType === "PRE_ORDER");
   switch (order.status) {
@@ -85,6 +86,8 @@ function getStatusPresentation(order: SerializedOrder): {
         label: "Menunggu Pembayaran",
         textClass: "text-badge-po-fg",
         dotClass: "bg-badge-po-fg",
+        mobilePillClass:
+          "border-badge-po-border bg-badge-po-bg text-badge-po-fg",
       };
     case "PAID":
     case "PROCESSING":
@@ -92,30 +95,39 @@ function getStatusPresentation(order: SerializedOrder): {
         label: hasPo ? "Diproses (Pre-Order)" : "Diproses",
         textClass: "text-primary",
         dotClass: "bg-primary",
+        mobilePillClass: "border-border bg-surface text-primary",
       };
     case "SHIPPED":
       return {
         label: "Dikirim",
         textClass: "text-badge-ready-fg",
         dotClass: "bg-badge-ready-fg",
+        mobilePillClass:
+          "border-badge-ready-border bg-badge-ready-bg text-badge-ready-fg",
       };
     case "DELIVERED":
       return {
         label: "Selesai Diterima",
         textClass: "text-badge-ready-fg",
         dotClass: "bg-badge-ready-fg",
+        mobilePillClass:
+          "border-badge-ready-border bg-badge-ready-bg text-badge-ready-fg",
       };
     case "EXPIRED":
       return {
         label: "Kedaluwarsa",
         textClass: "text-destructive",
         dotClass: "bg-destructive",
+        mobilePillClass:
+          "border-badge-deal-border bg-badge-deal-bg text-destructive",
       };
     case "CANCELLED":
       return {
         label: "Dibatalkan",
         textClass: "text-destructive",
         dotClass: "bg-destructive",
+        mobilePillClass:
+          "border-badge-deal-border bg-badge-deal-bg text-destructive",
       };
   }
 }
@@ -152,6 +164,13 @@ function formatPaymentNote(order: SerializedOrder): string {
   return order.status === "PENDING"
     ? "Midtrans"
     : "Pembayaran Midtrans Terverifikasi";
+}
+
+function formatShortPaymentChannel(order: SerializedOrder): string {
+  const methodMeta = getPaymentMethodById(order.paymentMethod);
+  if (methodMeta) return methodMeta.name;
+  if (order.paymentBank) return order.paymentBank;
+  return "Midtrans";
 }
 
 function formatShortCountdown(remainingSec: number): string {
@@ -239,74 +258,76 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
 
   return (
     <section aria-label="Riwayat Pesanan">
-      {/* Top Status Filter Tabs */}
-      <div
-        role="tablist"
-        aria-label="Filter pesanan berdasarkan status"
-        className="mb-6 flex items-center gap-6 overflow-x-auto border-b border-border"
-      >
-        {(
-          [
-            { key: "all" as const, label: `Semua Pesanan (${counts.all})` },
-            {
-              key: "pending" as const,
-              label: `Menunggu Pembayaran (${counts.pending})`,
-            },
-            {
-              key: "processing" as const,
-              label: `Diproses (${counts.processing})`,
-            },
-            { key: "shipped" as const, label: `Dikirim (${counts.shipped})` },
-            {
-              key: "completed" as const,
-              label: `Selesai & Kedaluwarsa (${counts.completed})`,
-            },
-          ] as const
-        ).map((tab) => {
-          const selected = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setActiveTab(tab.key)}
-              className={cn(
-                "-mb-px shrink-0 border-b-2 pb-4 text-sm tabular-nums transition-colors duration-150",
-                selected
-                  ? "border-primary font-semibold text-foreground"
-                  : "border-transparent font-medium text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Top Status Filter Tabs (Flush horizontal bar on mobile / inline on desktop) */}
+      <div className="-mx-4 -mt-4 mb-4 border-b border-border bg-background-alt px-4 lg:mx-0 lg:mt-0 lg:mb-6 lg:bg-transparent lg:px-0">
+        <div
+          role="tablist"
+          aria-label="Filter pesanan berdasarkan status"
+          className="no-scrollbar flex items-center gap-5 overflow-x-auto lg:gap-6"
+        >
+          {(
+            [
+              { key: "all" as const, label: `Semua Pesanan (${counts.all})` },
+              {
+                key: "pending" as const,
+                label: `Menunggu Pembayaran (${counts.pending})`,
+              },
+              {
+                key: "processing" as const,
+                label: `Diproses (${counts.processing})`,
+              },
+              { key: "shipped" as const, label: `Dikirim (${counts.shipped})` },
+              {
+                key: "completed" as const,
+                label: `Selesai & Kedaluwarsa (${counts.completed})`,
+              },
+            ] as const
+          ).map((tab) => {
+            const selected = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.key)}
+                className={cn(
+                  "-mb-px min-h-[44px] shrink-0 whitespace-nowrap border-b-2 text-xs tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0 lg:pb-4 lg:text-sm",
+                  selected
+                    ? "border-primary font-bold text-foreground lg:font-semibold"
+                    : "border-transparent font-medium text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Stacked Order Cards (20px vertical gap) */}
+      {/* Stacked Order Cards */}
       {filtered.length === 0 ? (
-        <div className="rounded-[8px] border border-border bg-background-alt px-6 py-16 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+        <div className="rounded-[8px] border border-border bg-background px-6 py-12 text-center lg:bg-background-alt lg:py-16">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background-alt text-muted-foreground lg:bg-background">
             <Package className="h-5 w-5 stroke-[1.5]" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 font-display text-lg font-semibold text-foreground">
+          <h2 className="mt-4 font-display text-base font-semibold text-foreground lg:text-lg">
             Belum ada pesanan di tab ini
           </h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-xs text-muted-foreground lg:text-sm">
             Jelajahi koleksi sneaker multi-brand terkurasi yang diverifikasi
             100% original di Jakarta.
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[4px] bg-primary px-5 text-xs font-semibold tracking-[0.1em] text-primary-foreground uppercase hover:bg-primary-hover"
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-primary px-5 text-xs font-semibold tracking-[0.1em] text-primary-foreground uppercase hover:bg-primary-hover lg:h-10 lg:min-h-0"
           >
             <span>Belanja Sneaker</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3.5 lg:gap-5">
           {filtered.map((order) => {
             const statusUI = getStatusPresentation(order);
             const remainingSec =
@@ -328,8 +349,36 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                 key={order.id}
                 className="overflow-hidden rounded-[8px] border border-border bg-background"
               >
-                {/* Top Header Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background-alt px-6 py-4">
+                {/* Mobile Card Header (< lg) */}
+                <div className="flex items-start justify-between gap-2 border-b border-border px-3.5 py-3 lg:hidden">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-xs font-bold text-foreground tabular-nums">
+                      {order.orderCode}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                      {formatOrderDate(order.createdAt)}
+                    </p>
+                  </div>
+
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none",
+                      statusUI.mobilePillClass
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        statusUI.dotClass
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>{statusUI.label}</span>
+                  </span>
+                </div>
+
+                {/* Desktop Top Header Bar (lg: preserved) */}
+                <div className="hidden flex-wrap items-center justify-between gap-3 border-b border-border bg-background-alt px-6 py-4 lg:flex">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-semibold text-foreground tabular-nums">
                       {order.orderCode}
@@ -347,7 +396,7 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums",
                               remainingSec <= 180
-                                ? "border-destructive/30 bg-[#FEF2F2] text-destructive"
+                                ? "border-badge-deal-border bg-badge-deal-bg text-destructive"
                                 : "border-badge-po-border bg-badge-po-bg text-badge-po-fg"
                             )}
                           >
@@ -370,12 +419,38 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                     )}
                   >
                     <span
-                      className={cn("h-1.5 w-1.5 rounded-full", statusUI.dotClass)}
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        statusUI.dotClass
+                      )}
                       aria-hidden="true"
                     />
                     {statusUI.label}
                   </span>
                 </div>
+
+                {/* Mobile Live Countdown Strip for PENDING (< lg) */}
+                {order.status === "PENDING" &&
+                  order.paymentExpiresAt &&
+                  remainingSec > 0 && (
+                    <div
+                      className={cn(
+                        "mx-3.5 mt-2.5 flex items-center gap-2 rounded-[4px] border px-2.5 py-2 lg:hidden",
+                        remainingSec <= 180
+                          ? "border-badge-deal-border bg-badge-deal-bg text-destructive"
+                          : "border-badge-po-border bg-badge-po-bg/50 text-badge-po-fg"
+                      )}
+                    >
+                      <Clock
+                        className="h-3.5 w-3.5 shrink-0 stroke-[1.75]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-medium leading-snug tabular-nums">
+                        Selesaikan dalam {formatShortCountdown(remainingSec)} ·{" "}
+                        {formatShortPaymentChannel(order)}
+                      </span>
+                    </div>
+                  )}
 
                 {/* Live Expiry Reconciling Banner */}
                 {order.status === "PENDING" &&
@@ -383,7 +458,7 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                     (order.paymentExpiresAt && remainingSec <= 0)) && (
                     <div
                       role="status"
-                      className="mx-6 mt-4 flex items-center gap-2 rounded-[4px] border border-badge-po-border bg-badge-po-bg px-4 py-2.5 text-xs font-medium text-badge-po-fg"
+                      className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-[4px] border border-badge-po-border bg-badge-po-bg px-3 py-2 text-xs font-medium text-badge-po-fg lg:mx-6 lg:mt-4 lg:px-4 lg:py-2.5"
                     >
                       <Loader2
                         className="h-3.5 w-3.5 shrink-0 animate-spin"
@@ -397,27 +472,27 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
 
                 {/* Expired Notification Box */}
                 {order.status === "EXPIRED" && (
-                  <div className="mx-6 mt-4 flex items-start gap-2.5 rounded-[4px] border border-destructive/30 bg-[#FEF2F2] px-4 py-3 text-xs leading-relaxed text-destructive">
+                  <div className="mx-3.5 mt-2.5 flex items-start gap-2 rounded-[6px] border border-badge-deal-border bg-badge-deal-bg p-2.5 text-xs leading-snug text-destructive lg:mx-6 lg:mt-4 lg:rounded-[4px] lg:px-4 lg:py-3 lg:leading-relaxed">
                     <AlertCircle
                       className="mt-0.5 h-4 w-4 shrink-0"
                       aria-hidden="true"
                     />
                     <span>
                       Pembayaran telah kedaluwarsa karena melewati batas waktu.
-                      Stok dan kuota voucher telah dikembalikan.
+                      Stok sepatu dan kuota voucher telah dikembalikan otomatis.
                     </span>
                   </div>
                 )}
 
                 {/* Order Items */}
-                <div className="divide-y divide-border px-6">
+                <div className="divide-y divide-border px-3.5 lg:px-6">
                   {order.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-4 py-5"
+                      className="flex items-center justify-between gap-3 py-3 lg:gap-4 lg:py-5"
                     >
-                      <div className="flex min-w-0 items-center gap-4">
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[8px] border border-border bg-surface">
+                      <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-4">
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[6px] border border-border bg-surface lg:h-16 lg:w-16 lg:rounded-[8px]">
                           <SneakerImage
                             src={item.imageUrl}
                             alt={item.productName}
@@ -425,20 +500,30 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                             sizes="64px"
                           />
                         </div>
-                        <div className="min-w-0">
-                          <h2 className="truncate text-sm font-semibold leading-snug text-foreground">
+                        <div className="min-w-0 flex-1">
+                          <h2 className="truncate text-[13px] font-semibold leading-snug text-foreground lg:text-sm">
                             {item.productName}
                           </h2>
-                          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums lg:hidden">
+                            {item.sku} · EU {item.sizeEu} ·{" "}
+                            {item.availabilityType === "READY_STOCK"
+                              ? "Ready Stock"
+                              : "Pre-Order"}{" "}
+                            · Qty {item.quantity}
+                          </p>
+                          <p className="mt-1 hidden text-xs text-muted-foreground tabular-nums lg:block">
                             SKU: {item.sku} · EU {item.sizeEu} ·{" "}
                             {item.availabilityType === "READY_STOCK"
                               ? "Ready Stock"
                               : "Pre-Order (Est. 7–14 Hari)"}{" "}
                             · Jumlah {item.quantity}
                           </p>
+                          <p className="mt-1 text-[13px] font-bold text-foreground tabular-nums lg:hidden">
+                            {formatIDR(item.unitPrice * item.quantity)}
+                          </p>
                         </div>
                       </div>
-                      <p className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
+                      <p className="hidden shrink-0 text-sm font-semibold text-foreground tabular-nums lg:block">
                         {formatIDR(item.unitPrice * item.quantity)}
                       </p>
                     </div>
@@ -447,14 +532,15 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
 
                 {/* Tracking Strip (when trackingNumber is present) */}
                 {order.trackingNumber && (
-                  <div className="mx-6 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-background-alt px-4 py-2.5">
-                    <div className="flex items-center gap-2 text-sm text-foreground">
+                  <div className="mx-3.5 mb-3 flex items-center justify-between gap-2 rounded-[4px] border border-border bg-background-alt px-2.5 py-1 lg:mx-6 lg:mb-5 lg:flex-wrap lg:gap-3 lg:px-4 lg:py-2.5">
+                    <div className="flex min-w-0 items-center gap-2 text-xs text-foreground lg:text-sm">
                       <Truck
                         className="h-4 w-4 shrink-0 stroke-[1.5] text-primary"
                         aria-hidden="true"
                       />
-                      <span className="tabular-nums">
-                        {order.courier ?? "Kurir"} · Resi:{" "}
+                      <span className="truncate font-mono font-medium tabular-nums lg:font-sans lg:font-normal">
+                        {order.courier ?? "Kurir"} ·{" "}
+                        <span className="hidden lg:inline">Resi: </span>
                         <strong className="font-semibold">
                           {order.trackingNumber}
                         </strong>
@@ -465,7 +551,7 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                       onClick={() =>
                         copyTrackingNumber(order.trackingNumber as string)
                       }
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary"
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-2 text-xs font-semibold text-primary transition-colors hover:text-primary-hover lg:min-h-0 lg:rounded-[4px] lg:border lg:border-border lg:bg-background lg:px-2.5 lg:py-1 lg:font-medium lg:text-foreground lg:hover:border-primary"
                     >
                       {copiedTracking === order.trackingNumber ? (
                         <>
@@ -474,7 +560,10 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5 stroke-[1.5]" />
+                          <Copy
+                            className="hidden h-3.5 w-3.5 stroke-[1.5] lg:block"
+                            aria-hidden="true"
+                          />
                           <span>Salin Resi</span>
                         </>
                       )}
@@ -482,8 +571,64 @@ export function AccountOrdersClient({ orders }: { orders: SerializedOrder[] }) {
                   </div>
                 )}
 
-                {/* Footer Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-4">
+                {/* Mobile Card Footer (< lg) */}
+                <div className="flex flex-col gap-2.5 border-t border-border p-3.5 pt-3 lg:hidden">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      Total Pesanan
+                    </span>
+                    <span className="text-[13px] font-bold text-foreground tabular-nums">
+                      Total: {formatIDR(order.totalAmount)}
+                    </span>
+                  </div>
+
+                  {order.status === "PENDING" ? (
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/account/orders/${order.orderCode}`}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:border-primary"
+                      >
+                        Detail
+                      </Link>
+                      <Link
+                        href={`/payment/${order.orderCode}`}
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[4px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                      >
+                        <span>Lanjutkan Pembayaran</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 stroke-[1.75]"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  ) : order.status === "EXPIRED" ||
+                    order.status === "CANCELLED" ? (
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/account/orders/${order.orderCode}`}
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-primary"
+                      >
+                        Lihat Detail
+                      </Link>
+                      <Link
+                        href="/products"
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-[4px] border border-primary bg-background px-3 text-xs font-semibold text-primary transition-colors hover:bg-background-alt"
+                      >
+                        Beli Lagi
+                      </Link>
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/account/orders/${order.orderCode}`}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[4px] border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:border-primary"
+                    >
+                      Lihat Detail Pesanan
+                    </Link>
+                  )}
+                </div>
+
+                {/* Desktop Footer Bar (lg: preserved) */}
+                <div className="hidden flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-4 lg:flex">
                   <p className="text-sm text-muted-foreground tabular-nums">
                     Total:{" "}
                     <span className="font-semibold text-foreground">

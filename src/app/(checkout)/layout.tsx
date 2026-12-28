@@ -7,7 +7,7 @@ export default function CheckoutLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex min-h-screen flex-col bg-background-alt text-foreground lg:bg-background">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background-alt text-foreground lg:bg-background">
       {/* Distraction-Free Stitch Checkout Header (56px mobile / 72px desktop) */}
       <CheckoutHeader />
 

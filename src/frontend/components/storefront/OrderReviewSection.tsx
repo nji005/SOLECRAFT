@@ -42,9 +42,9 @@ export function OrderReviewSection({
     React.useState<UploadedCustomerPhoto | null>(null);
   const [isPending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
-  const [submittedIds, setSubmittedIds] = React.useState<Record<string, boolean>>(
-    {}
-  );
+  const [submittedIds, setSubmittedIds] = React.useState<
+    Record<string, boolean>
+  >({});
 
   if (orderStatus !== "DELIVERED" || products.length === 0) {
     return null;
@@ -85,14 +85,14 @@ export function OrderReviewSection({
   }
 
   return (
-    <section className="rounded-[8px] border border-border bg-background p-6">
-      <div className="mb-4 flex items-center gap-2 border-b border-border pb-4">
+    <section className="rounded-[8px] border border-border bg-background p-4 lg:p-6">
+      <div className="mb-4 flex items-start gap-2 border-b border-border pb-3.5 sm:items-center lg:pb-4">
         <Star
-          className="h-4 w-4 fill-rating stroke-[1.5] text-rating"
+          className="mt-0.5 h-4 w-4 shrink-0 fill-rating stroke-[1.5] text-rating sm:mt-0"
           aria-hidden="true"
         />
-        <div>
-          <h3 className="font-display text-base font-semibold text-foreground">
+        <div className="min-w-0">
+          <h3 className="font-display text-[15px] font-semibold text-foreground lg:text-base">
             Tulis Ulasan Pembeli Terverifikasi
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -102,7 +102,7 @@ export function OrderReviewSection({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3.5 lg:gap-4">
         {products.map((item) => {
           const alreadyReviewed =
             Boolean(item.existingReview) || Boolean(submittedIds[item.productId]);
@@ -111,10 +111,10 @@ export function OrderReviewSection({
           return (
             <div
               key={item.productId}
-              className="rounded-[6px] border border-border bg-background-alt p-4"
+              className="rounded-[6px] border border-border bg-background-alt p-3.5 lg:p-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
                     {item.productName}
                   </p>
@@ -124,7 +124,7 @@ export function OrderReviewSection({
                 </div>
 
                 {alreadyReviewed ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-badge-ready-border bg-badge-ready-bg px-3 py-1 text-xs font-semibold text-badge-ready-fg">
+                  <span className="inline-flex w-fit items-center gap-1 rounded-full border border-badge-ready-border bg-badge-ready-bg px-3 py-1 text-xs font-semibold text-badge-ready-fg">
                     <Check className="h-3.5 w-3.5" />
                     <span>Sudah Diulas</span>
                   </span>
@@ -133,7 +133,7 @@ export function OrderReviewSection({
                     <button
                       type="button"
                       onClick={() => openForm(item.productId)}
-                      className="inline-flex h-9 items-center rounded-[4px] bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[4px] bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover sm:h-9 sm:min-h-0 sm:w-auto"
                     >
                       Tulis Ulasan
                     </button>
@@ -168,14 +168,14 @@ export function OrderReviewSection({
                     <span className="mb-1.5 block text-xs font-medium text-foreground">
                       Penilaian Anda
                     </span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
                           key={star}
                           type="button"
                           onClick={() => setRating(star)}
                           aria-label={`${star} bintang`}
-                          className="p-1"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-9 lg:w-9"
                         >
                           <Star
                             className={cn(
@@ -230,18 +230,18 @@ export function OrderReviewSection({
                     </p>
                   )}
 
-                  <div className="flex items-center justify-end gap-2">
+                  <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
                     <button
                       type="button"
                       onClick={() => setActiveProductId(null)}
-                      className="h-9 rounded-[4px] border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground"
+                      className="min-h-[44px] w-full rounded-[4px] border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground sm:h-9 sm:min-h-0 sm:w-auto"
                     >
                       Batal
                     </button>
                     <button
                       type="submit"
                       disabled={isPending}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[4px] bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60 sm:h-9 sm:min-h-0 sm:w-auto"
                     >
                       {isPending && (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />

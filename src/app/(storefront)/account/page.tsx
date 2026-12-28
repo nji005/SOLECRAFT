@@ -8,8 +8,8 @@ import { AccountProfileClient } from "@/frontend/components/storefront/AccountPr
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Profile & Addresses",
-  description: "Manage your SoleCraft profile and saved shipping addresses.",
+  title: "Profil & Alamat",
+  description: "Kelola profil akun SoleCraft dan alamat pengiriman tersimpan Anda.",
 };
 
 export default async function AccountProfilePage() {

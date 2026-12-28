@@ -105,15 +105,15 @@ export function ReturnRequestSection({
   }
 
   return (
-    <section className="rounded-[8px] border border-border bg-background p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-        <div className="flex items-center gap-2">
+    <section className="rounded-[8px] border border-border bg-background p-4 lg:p-6">
+      <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex items-start gap-2 sm:items-center">
           <RefreshCw
-            className="h-4 w-4 stroke-[1.5] text-primary"
+            className="mt-0.5 h-4 w-4 shrink-0 stroke-[1.5] text-primary sm:mt-0"
             aria-hidden="true"
           />
-          <div>
-            <h3 className="font-display text-base font-semibold text-foreground">
+          <div className="min-w-0">
+            <h3 className="font-display text-[15px] font-semibold text-foreground lg:text-base">
               Tukar Ukuran 7 Hari &amp; Retur
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -127,7 +127,7 @@ export function ReturnRequestSection({
           <button
             type="button"
             onClick={() => setOpenForm(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-primary bg-background px-4 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[4px] border border-primary bg-background px-4 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:h-9 sm:min-h-0 sm:w-auto"
           >
             <span>Ajukan Tukar Ukuran / Retur</span>
           </button>
@@ -158,7 +158,7 @@ export function ReturnRequestSection({
             return (
               <div
                 key={req.id}
-                className="rounded-[6px] border border-border bg-background-alt p-4 text-xs"
+                className="rounded-[6px] border border-border bg-background-alt p-3.5 text-xs lg:p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-foreground">
@@ -193,9 +193,9 @@ export function ReturnRequestSection({
       {openForm && canSubmitNew && (
         <form
           onSubmit={handleSubmit}
-          className="mt-5 flex flex-col gap-4 rounded-[6px] border border-border bg-background-alt p-5"
+          className="mt-4 flex flex-col gap-4 rounded-[6px] border border-border bg-background-alt p-4 lg:mt-5 lg:p-5"
         >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:gap-4">
             <div>
               <label
                 htmlFor="return-type"
@@ -209,7 +209,7 @@ export function ReturnRequestSection({
                 onChange={(e) =>
                   setType(e.target.value as "SIZE_EXCHANGE" | "RETURN_REFUND")
                 }
-                className="h-10 w-full rounded-[4px] border border-border bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="h-11 w-full rounded-[4px] border border-border bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none lg:h-10"
               >
                 <option value="SIZE_EXCHANGE">Tukar Ukuran (Size Exchange)</option>
                 <option value="RETURN_REFUND">Retur &amp; Pengembalian Dana</option>
@@ -231,7 +231,7 @@ export function ReturnRequestSection({
                   value={requestedSizeEu}
                   onChange={(e) => setRequestedSizeEu(e.target.value)}
                   placeholder="Contoh: 42.5 atau 43"
-                  className="h-10 w-full rounded-[4px] border border-border bg-background px-3 text-sm text-foreground tabular-nums focus:border-primary focus:outline-none"
+                  className="h-11 w-full rounded-[4px] border border-border bg-background px-3 text-sm text-foreground tabular-nums focus:border-primary focus:outline-none lg:h-10"
                 />
               </div>
             )}
@@ -271,18 +271,18 @@ export function ReturnRequestSection({
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"
               onClick={() => setOpenForm(false)}
-              className="h-9 rounded-[4px] border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground"
+              className="min-h-[44px] w-full rounded-[4px] border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground sm:h-9 sm:min-h-0 sm:w-auto"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[4px] bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60 sm:h-9 sm:min-h-0 sm:w-auto"
             >
               {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Kirim Pengajuan</span>
