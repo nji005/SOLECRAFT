@@ -35,23 +35,23 @@ export function CheckoutShippingSection({
   return (
     <section
       aria-labelledby="section-shipping-heading"
-      className="border-b border-border pb-8"
+      className="rounded-[8px] border border-border bg-background p-4 lg:rounded-none lg:border-0 lg:border-b lg:bg-transparent lg:p-0 lg:pb-8"
     >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-6">
         <h2
           id="section-shipping-heading"
-          className="font-display text-lg font-semibold text-foreground"
+          className="font-display text-[15px] font-semibold text-foreground lg:text-lg"
         >
           02. Metode Pengiriman
         </h2>
         {loadingRates ? (
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground lg:text-xs">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             <span>Menghitung tarif wilayah...</span>
           </span>
         ) : (
           zoneLabel && (
-            <span className="rounded-full border border-border bg-surface px-3 py-0.5 text-xs font-medium text-muted-foreground">
+            <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium leading-none text-muted-foreground lg:border lg:border-border lg:px-3 lg:py-0.5 lg:text-xs">
               Zona: {zoneLabel}
             </span>
           )
@@ -85,11 +85,11 @@ export function CheckoutShippingSection({
               <label
                 key={method.id}
                 className={cn(
-                  "flex items-center justify-between gap-4 rounded-[4px] border p-4 transition-colors duration-150",
+                  "flex min-h-[56px] items-center justify-between gap-3 rounded-[6px] border p-3 transition-colors duration-150 lg:gap-4 lg:rounded-[4px] lg:p-4",
                   disabled
                     ? "cursor-not-allowed border-border bg-surface opacity-60"
                     : isSelected
-                      ? "cursor-pointer border-primary bg-background-alt"
+                      ? "cursor-pointer border-primary bg-background-alt/50 ring-1 ring-primary lg:bg-background-alt lg:ring-0"
                       : "cursor-pointer border-border bg-background hover:border-primary"
                 )}
               >
@@ -102,10 +102,10 @@ export function CheckoutShippingSection({
                   onChange={() => onSelectShippingMethod(method.id)}
                   className="sr-only"
                 />
-                <div className="flex items-center gap-4">
+                <div className="flex min-w-0 items-start gap-2.5 lg:items-center lg:gap-4">
                   <span
                     className={cn(
-                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-background",
+                      "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-background lg:mt-0",
                       isSelected ? "border-primary" : "border-border"
                     )}
                   >
@@ -113,18 +113,18 @@ export function CheckoutShippingSection({
                       <span className="h-2 w-2 rounded-full bg-primary" />
                     )}
                   </span>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground lg:text-sm">
                       {method.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground lg:text-xs">
                       {description}
                     </p>
                   </div>
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 text-sm font-semibold tabular-nums",
+                    "shrink-0 text-xs font-bold tabular-nums lg:text-sm lg:font-semibold",
                     cost === 0 ? "text-badge-ready-fg" : "text-foreground"
                   )}
                 >
