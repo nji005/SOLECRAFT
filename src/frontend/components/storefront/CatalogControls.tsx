@@ -2,13 +2,27 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, X } from "lucide-react";
 import type {
   CatalogFacets,
   CatalogQueryParams,
   CatalogSortOption,
 } from "@/shared/types/product";
 import { formatIDR } from "@/shared/utils/format-currency";
+
+export function countActiveFilters(activeParams: CatalogQueryParams): number {
+  let count = 0;
+  count += activeParams.brands?.length ?? 0;
+  count += activeParams.categories?.length ?? 0;
+  if (activeParams.gender) count += 1;
+  if (activeParams.size) count += 1;
+  if (activeParams.availability) count += 1;
+  if (activeParams.minPrice !== null && activeParams.minPrice !== undefined)
+    count += 1;
+  if (activeParams.maxPrice !== null && activeParams.maxPrice !== undefined)
+    count += 1;
+  return count;
+}
 
 interface CatalogSortDropdownProps {
   currentSort: CatalogSortOption;
@@ -53,9 +67,54 @@ export function CatalogSortDropdown({
   );
 }
 
+export function MobileCatalogSortSelect({
+  currentSort,
+}: CatalogSortDropdownProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  function handleSortChange(value: string) {
+    const next = new URLSearchParams(searchParams.toString());
+    if (value === "bestseller") next.delete("sort");
+    else next.set("sort", value);
+    next.delete("page");
+    const qs = next.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
+  return (
+    <div className="relative">
+      <label htmlFor="mobile-sort-select" className="sr-only">
+        Urutkan produk
+      </label>
+      <ArrowUpDown
+        className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.5] text-foreground"
+        aria-hidden="true"
+      />
+      <select
+        id="mobile-sort-select"
+        value={currentSort}
+        onChange={(e) => handleSortChange(e.target.value)}
+        className="h-11 min-h-[44px] w-full appearance-none rounded-[4px] border border-border bg-background pr-7 pl-7 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        <option value="bestseller">Urutkan: Terlaris</option>
+        <option value="newest">Urutkan: Terbaru</option>
+        <option value="price_asc">Harga: Terendah</option>
+        <option value="price_desc">Harga: Tertinggi</option>
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.5] text-muted-foreground"
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
 interface ActiveFilterChipsProps {
   activeParams: CatalogQueryParams;
   facets: CatalogFacets;
+  variant?: "desktop" | "mobile";
 }
 
 interface ChipItem {
@@ -67,6 +126,7 @@ interface ChipItem {
 export function ActiveFilterChips({
   activeParams,
   facets,
+  variant = "desktop",
 }: ActiveFilterChipsProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -82,6 +142,25 @@ export function ActiveFilterChips({
   );
 
   const chips: ChipItem[] = [];
+
+  if (activeParams.availability) {
+    chips.push({
+      id: "availability",
+      label:
+        activeParams.availability === "READY_STOCK"
+          ? "Ready Stock"
+          : "Pre-Order",
+      onRemove: (next) => next.delete("availability"),
+    });
+  }
+
+  if (activeParams.size) {
+    chips.push({
+      id: "size",
+      label: `EU ${activeParams.size}`,
+      onRemove: (next) => next.delete("size"),
+    });
+  }
 
   for (const slug of activeParams.brands ?? []) {
     chips.push({
@@ -113,8 +192,8 @@ export function ActiveFilterChips({
 
   if (activeParams.gender) {
     const labelMap: Record<string, string> = {
-      MEN: "Men",
-      WOMEN: "Women",
+      MEN: "Pria",
+      WOMEN: "Wanita",
       UNISEX: "Unisex",
       KIDS: "GS/Kids",
     };
@@ -122,25 +201,6 @@ export function ActiveFilterChips({
       id: "gender",
       label: labelMap[activeParams.gender] ?? activeParams.gender,
       onRemove: (next) => next.delete("gender"),
-    });
-  }
-
-  if (activeParams.size) {
-    chips.push({
-      id: "size",
-      label: `EU ${activeParams.size}`,
-      onRemove: (next) => next.delete("size"),
-    });
-  }
-
-  if (activeParams.availability) {
-    chips.push({
-      id: "availability",
-      label:
-        activeParams.availability === "READY_STOCK"
-          ? "Ready Stock"
-          : "Pre-Order",
-      onRemove: (next) => next.delete("availability"),
     });
   }
 
@@ -155,7 +215,7 @@ export function ActiveFilterChips({
   if (activeParams.maxPrice !== null && activeParams.maxPrice !== undefined) {
     chips.push({
       id: "maxPrice",
-      label: `Max ${formatIDR(activeParams.maxPrice)}`,
+      label: `Maks ${formatIDR(activeParams.maxPrice)}`,
       onRemove: (next) => next.delete("maxPrice"),
     });
   }
@@ -178,6 +238,35 @@ export function ActiveFilterChips({
     router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
+  if (variant === "mobile") {
+    return (
+      <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto">
+        {chips.map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            onClick={() => applyChange(chip.onRemove)}
+            aria-label={`Hapus filter ${chip.label}`}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-medium text-foreground tabular-nums transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span>{chip.label}</span>
+            <X
+              className="h-3.5 w-3.5 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={handleClearAll}
+          className="inline-flex h-9 shrink-0 items-center px-2 text-xs font-semibold text-primary transition-colors hover:text-primary-hover"
+        >
+          Reset Semua
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       {chips.map((chip) => (
@@ -188,7 +277,10 @@ export function ActiveFilterChips({
           className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1 text-[12px] font-medium text-foreground tabular-nums transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
         >
           <span>{chip.label}</span>
-          <X className="h-3.5 w-3.5 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          <X
+            className="h-3.5 w-3.5 stroke-[1.5] text-muted-foreground"
+            aria-hidden="true"
+          />
         </button>
       ))}
       <button
@@ -196,7 +288,7 @@ export function ActiveFilterChips({
         onClick={handleClearAll}
         className="px-2 py-1 text-[12px] text-muted-foreground underline underline-offset-4 transition-colors duration-150 hover:text-primary"
       >
-        Clear All
+        Reset Semua
       </button>
     </div>
   );

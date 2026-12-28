@@ -7,30 +7,44 @@ import type {
   AvailabilityStatus,
   CatalogFacets,
   CatalogQueryParams,
+  CatalogSortOption,
   GenderType,
 } from "@/shared/types/product";
 import { formatIDR } from "@/shared/utils/format-currency";
 import { Sheet } from "@/frontend/components/ui/sheet";
 import { cn } from "@/frontend/lib/utils";
+import {
+  ActiveFilterChips,
+  countActiveFilters,
+  MobileCatalogSortSelect,
+} from "./CatalogControls";
 
 interface FilterSidebarProps {
   facets: CatalogFacets;
   activeParams: CatalogQueryParams;
 }
 
+interface MobileCatalogStickyBarProps {
+  facets: CatalogFacets;
+  activeParams: CatalogQueryParams;
+  currentSort: CatalogSortOption;
+}
+
 const GENDER_OPTIONS: Array<{ value: GenderType; label: string }> = [
-  { value: "MEN", label: "Men" },
-  { value: "WOMEN", label: "Women" },
+  { value: "MEN", label: "Pria" },
+  { value: "WOMEN", label: "Wanita" },
   { value: "UNISEX", label: "Unisex" },
   { value: "KIDS", label: "GS/Kids" },
 ];
 
-export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
+function useCatalogFilterForm(
+  facets: CatalogFacets,
+  activeParams: CatalogQueryParams
+) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [mobileOpen, setMobileOpen] = React.useState(false);
   const [openSections, setOpenSections] = React.useState({
     availability: true,
     brand: true,
@@ -107,6 +121,18 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
     });
   }
 
+  function resetAllFilters() {
+    const next = new URLSearchParams();
+    const q = searchParams.get("q");
+    if (q) next.set("q", q);
+    const sort = searchParams.get("sort");
+    if (sort) next.set("sort", sort);
+    setMinPriceDraft("");
+    setMaxPriceDraft("");
+    const qs = next.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
   function toggleSection(key: keyof typeof openSections) {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   }
@@ -115,27 +141,61 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
     Number.parseInt(maxPriceDraft.replace(/[^0-9]/g, ""), 10) ||
     facets.maxAvailablePrice;
 
-  const filterContent = (
+  return {
+    openSections,
+    minPriceDraft,
+    maxPriceDraft,
+    sliderMaxValue,
+    setMinPriceDraft,
+    setMaxPriceDraft,
+    toggleMultiParam,
+    toggleSingleParam,
+    applyPriceRange,
+    resetAllFilters,
+    toggleSection,
+  };
+}
+
+function FilterSectionsBody({
+  facets,
+  activeParams,
+  form,
+  idPrefix,
+  hideInlinePriceSubmit = false,
+}: {
+  facets: CatalogFacets;
+  activeParams: CatalogQueryParams;
+  form: ReturnType<typeof useCatalogFilterForm>;
+  idPrefix: string;
+  hideInlinePriceSubmit?: boolean;
+}) {
+  return (
     <div className="flex flex-col">
-      {/* 1. Availability */}
+      {/* 1. Ketersediaan */}
       <div className="border-b border-border pb-6">
         <button
           type="button"
-          onClick={() => toggleSection("availability")}
-          aria-expanded={openSections.availability}
-          className="flex w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={() => form.toggleSection("availability")}
+          aria-expanded={form.openSections.availability}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0"
         >
           <span className="text-[12px] font-semibold tracking-[0.12em] text-foreground uppercase">
-            Availability
+            Ketersediaan
           </span>
-          {openSections.availability ? (
-            <ChevronUp className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          {form.openSections.availability ? (
+            <ChevronUp
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
         </button>
 
-        {openSections.availability && (
+        {form.openSections.availability && (
           <div className="flex flex-col gap-2 pt-2">
             {(
               [
@@ -155,18 +215,18 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
               return (
                 <label
                   key={opt.value}
-                  className="group flex cursor-pointer items-center justify-between"
+                  className="group flex min-h-[36px] cursor-pointer items-center justify-between lg:min-h-0"
                 >
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() =>
-                        toggleSingleParam("availability", opt.value)
+                        form.toggleSingleParam("availability", opt.value)
                       }
                       className="h-4 w-4 rounded-[3px] border-border accent-primary focus:ring-2 focus:ring-ring focus:ring-offset-1"
                     />
-                    <span className="text-[15px] text-foreground transition-colors group-hover:text-primary">
+                    <span className="text-[14px] text-foreground transition-colors group-hover:text-primary lg:text-[15px]">
                       {opt.label}
                     </span>
                   </span>
@@ -184,37 +244,43 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
       <div className="border-b border-border py-6">
         <button
           type="button"
-          onClick={() => toggleSection("brand")}
-          aria-expanded={openSections.brand}
-          className="flex w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={() => form.toggleSection("brand")}
+          aria-expanded={form.openSections.brand}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0"
         >
           <span className="text-[12px] font-semibold tracking-[0.12em] text-foreground uppercase">
             Brand
           </span>
-          {openSections.brand ? (
-            <ChevronUp className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          {form.openSections.brand ? (
+            <ChevronUp
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
         </button>
 
-        {openSections.brand && (
+        {form.openSections.brand && (
           <div className="flex flex-col gap-2 pt-2">
             {facets.brands.map((brand) => {
               const checked = activeParams.brands?.includes(brand.slug) ?? false;
               return (
                 <label
                   key={brand.id}
-                  className="group flex cursor-pointer items-center justify-between"
+                  className="group flex min-h-[36px] cursor-pointer items-center justify-between lg:min-h-0"
                 >
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => toggleMultiParam("brand", brand.slug)}
+                      onChange={() => form.toggleMultiParam("brand", brand.slug)}
                       className="h-4 w-4 rounded-[3px] border-border accent-primary focus:ring-2 focus:ring-ring focus:ring-offset-1"
                     />
-                    <span className="text-[15px] text-foreground transition-colors group-hover:text-primary">
+                    <span className="text-[14px] text-foreground transition-colors group-hover:text-primary lg:text-[15px]">
                       {brand.name}
                     </span>
                   </span>
@@ -228,25 +294,31 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
         )}
       </div>
 
-      {/* 3. Silhouette / Category */}
+      {/* 3. Siluet / Kategori */}
       <div className="border-b border-border py-6">
         <button
           type="button"
-          onClick={() => toggleSection("silhouette")}
-          aria-expanded={openSections.silhouette}
-          className="flex w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={() => form.toggleSection("silhouette")}
+          aria-expanded={form.openSections.silhouette}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0"
         >
           <span className="text-[12px] font-semibold tracking-[0.12em] text-foreground uppercase">
-            Silhouette
+            Siluet / Kategori
           </span>
-          {openSections.silhouette ? (
-            <ChevronUp className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          {form.openSections.silhouette ? (
+            <ChevronUp
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
         </button>
 
-        {openSections.silhouette && (
+        {form.openSections.silhouette && (
           <div className="flex flex-col gap-2 pt-2">
             {facets.categories.map((cat) => {
               const checked =
@@ -254,16 +326,18 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
               return (
                 <label
                   key={cat.id}
-                  className="group flex cursor-pointer items-center justify-between"
+                  className="group flex min-h-[36px] cursor-pointer items-center justify-between lg:min-h-0"
                 >
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => toggleMultiParam("category", cat.slug)}
+                      onChange={() =>
+                        form.toggleMultiParam("category", cat.slug)
+                      }
                       className="h-4 w-4 rounded-[3px] border-border accent-primary focus:ring-2 focus:ring-ring focus:ring-offset-1"
                     />
-                    <span className="text-[15px] text-foreground transition-colors group-hover:text-primary">
+                    <span className="text-[14px] text-foreground transition-colors group-hover:text-primary lg:text-[15px]">
                       {cat.name}
                     </span>
                   </span>
@@ -281,21 +355,27 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
       <div className="border-b border-border py-6">
         <button
           type="button"
-          onClick={() => toggleSection("gender")}
-          aria-expanded={openSections.gender}
-          className="flex w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={() => form.toggleSection("gender")}
+          aria-expanded={form.openSections.gender}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0"
         >
           <span className="text-[12px] font-semibold tracking-[0.12em] text-foreground uppercase">
             Gender
           </span>
-          {openSections.gender ? (
-            <ChevronUp className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          {form.openSections.gender ? (
+            <ChevronUp
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
         </button>
 
-        {openSections.gender && (
+        {form.openSections.gender && (
           <div className="flex flex-wrap gap-2 pt-2">
             {GENDER_OPTIONS.map((opt) => {
               const active = activeParams.gender === opt.value;
@@ -304,9 +384,9 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
                   key={opt.value}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => toggleSingleParam("gender", opt.value)}
+                  onClick={() => form.toggleSingleParam("gender", opt.value)}
                   className={cn(
-                    "rounded-full border px-4 py-1 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "min-h-[40px] rounded-full border px-4 py-1 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0",
                     active
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:border-primary"
@@ -320,25 +400,31 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
         )}
       </div>
 
-      {/* 5. Size EU (4-Column Interactive Grid) */}
+      {/* 5. Ukuran EU (4-Column Interactive Grid) */}
       <div className="border-b border-border py-6">
         <button
           type="button"
-          onClick={() => toggleSection("size")}
-          aria-expanded={openSections.size}
-          className="flex w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={() => form.toggleSection("size")}
+          aria-expanded={form.openSections.size}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0"
         >
           <span className="text-[12px] font-semibold tracking-[0.12em] text-foreground uppercase">
-            Size (EU)
+            Ukuran (EU)
           </span>
-          {openSections.size ? (
-            <ChevronUp className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          {form.openSections.size ? (
+            <ChevronUp
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
         </button>
 
-        {openSections.size && (
+        {form.openSections.size && (
           <div className="grid grid-cols-4 gap-2 pt-2">
             {facets.sizes.map((size) => {
               const active = activeParams.size === size;
@@ -347,9 +433,9 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
                   key={size}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => toggleSingleParam("size", size)}
+                  onClick={() => form.toggleSingleParam("size", size)}
                   className={cn(
-                    "h-10 rounded-[4px] border text-[15px] font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "min-h-[44px] rounded-[4px] border text-[14px] font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:h-10 lg:min-h-0 lg:text-[15px]",
                     active
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:border-primary"
@@ -363,148 +449,246 @@ export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
         )}
       </div>
 
-      {/* 6. Price Range (IDR) */}
+      {/* 6. Rentang Harga (IDR) */}
       <div className="py-6">
         <button
           type="button"
-          onClick={() => toggleSection("price")}
-          aria-expanded={openSections.price}
-          className="flex w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={() => form.toggleSection("price")}
+          aria-expanded={form.openSections.price}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-[4px] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:min-h-0"
         >
           <span className="text-[12px] font-semibold tracking-[0.12em] text-foreground uppercase">
-            Price Range (IDR)
+            Rentang Harga (IDR)
           </span>
-          {openSections.price ? (
-            <ChevronUp className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+          {form.openSections.price ? (
+            <ChevronUp
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 stroke-[1.5] text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
         </button>
 
-        {openSections.price && (
+        {form.openSections.price && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              applyPriceRange(minPriceDraft, maxPriceDraft);
+              form.applyPriceRange(form.minPriceDraft, form.maxPriceDraft);
             }}
             className="flex flex-col gap-4 pt-2"
           >
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1">
                 <label
-                  htmlFor="price-min"
+                  htmlFor={`${idPrefix}-price-min`}
                   className="text-[12px] text-muted-foreground"
                 >
                   Min
                 </label>
                 <input
-                  id="price-min"
+                  id={`${idPrefix}-price-min`}
                   type="text"
                   inputMode="numeric"
                   placeholder={formatIDR(facets.minAvailablePrice)}
-                  value={minPriceDraft}
-                  onChange={(e) => setMinPriceDraft(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-border bg-background px-2.5 text-[12px] text-foreground tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+                  value={form.minPriceDraft}
+                  onChange={(e) => form.setMinPriceDraft(e.target.value)}
+                  className="h-11 w-full rounded-[4px] border border-border bg-background px-2.5 text-[12px] text-foreground tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 lg:h-10"
                 />
               </div>
               <div className="flex flex-col gap-1">
                 <label
-                  htmlFor="price-max"
+                  htmlFor={`${idPrefix}-price-max`}
                   className="text-[12px] text-muted-foreground"
                 >
-                  Max
+                  Maks
                 </label>
                 <input
-                  id="price-max"
+                  id={`${idPrefix}-price-max`}
                   type="text"
                   inputMode="numeric"
                   placeholder={formatIDR(facets.maxAvailablePrice)}
-                  value={maxPriceDraft}
-                  onChange={(e) => setMaxPriceDraft(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-border bg-background px-2.5 text-[12px] text-foreground tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+                  value={form.maxPriceDraft}
+                  onChange={(e) => form.setMaxPriceDraft(e.target.value)}
+                  className="h-11 w-full rounded-[4px] border border-border bg-background px-2.5 text-[12px] text-foreground tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 lg:h-10"
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="price-slider" className="sr-only">
-                Maximum price slider
+              <label htmlFor={`${idPrefix}-price-slider`} className="sr-only">
+                Slider harga maksimum
               </label>
               <input
-                id="price-slider"
+                id={`${idPrefix}-price-slider`}
                 type="range"
                 min={facets.minAvailablePrice}
                 max={facets.maxAvailablePrice}
                 step={100000}
                 value={Math.min(
                   facets.maxAvailablePrice,
-                  Math.max(facets.minAvailablePrice, sliderMaxValue)
+                  Math.max(facets.minAvailablePrice, form.sliderMaxValue)
                 )}
-                onChange={(e) => setMaxPriceDraft(e.target.value)}
+                onChange={(e) => form.setMaxPriceDraft(e.target.value)}
                 onMouseUp={(e) =>
-                  applyPriceRange(
-                    minPriceDraft,
+                  form.applyPriceRange(
+                    form.minPriceDraft,
                     (e.target as HTMLInputElement).value
                   )
                 }
                 onTouchEnd={(e) =>
-                  applyPriceRange(
-                    minPriceDraft,
+                  form.applyPriceRange(
+                    form.minPriceDraft,
                     (e.target as HTMLInputElement).value
                   )
                 }
-                className="h-1 w-full cursor-pointer rounded-full bg-border accent-primary"
+                className="h-1.5 w-full cursor-pointer rounded-full bg-border accent-primary lg:h-1"
               />
               <div className="flex items-center justify-between text-[11px] text-text-muted tabular-nums">
                 <span>{formatIDR(facets.minAvailablePrice)}</span>
-                <span>{formatIDR(sliderMaxValue)}</span>
+                <span>{formatIDR(form.sliderMaxValue)}</span>
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="h-9 w-full rounded-[4px] bg-secondary text-[11px] font-semibold tracking-[0.1em] text-secondary-foreground uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
-            >
-              Apply Price
-            </button>
+            {!hideInlinePriceSubmit && (
+              <button
+                type="submit"
+                className="h-9 w-full rounded-[4px] bg-secondary text-[11px] font-semibold tracking-[0.1em] text-secondary-foreground uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
+              >
+                Terapkan Harga
+              </button>
+            )}
           </form>
         )}
       </div>
     </div>
   );
+}
+
+/**
+ * Sticky Filter & Sort Utility Bar + 6-Section Filter Drawer strictly for `< lg` mobile/tablet.
+ */
+export function MobileCatalogStickyBar({
+  facets,
+  activeParams,
+  currentSort,
+}: MobileCatalogStickyBarProps) {
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const form = useCatalogFilterForm(facets, activeParams);
+  const activeCount = countActiveFilters(activeParams);
+
+  function handleApplyAndClose() {
+    const cleanMin = form.minPriceDraft.replace(/[^0-9]/g, "");
+    const cleanMax = form.maxPriceDraft.replace(/[^0-9]/g, "");
+    const currentMin = activeParams.minPrice ? String(activeParams.minPrice) : "";
+    const currentMax = activeParams.maxPrice ? String(activeParams.maxPrice) : "";
+    if (cleanMin !== currentMin || cleanMax !== currentMax) {
+      form.applyPriceRange(form.minPriceDraft, form.maxPriceDraft);
+    }
+    setDrawerOpen(false);
+  }
+
+  function handleResetAndClose() {
+    form.resetAllFilters();
+    setDrawerOpen(false);
+  }
 
   return (
     <>
-      {/* Mobile Filter Trigger */}
-      <div className="mb-4 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="inline-flex h-10 items-center gap-2 rounded-[4px] border border-border bg-background px-4 text-xs font-semibold tracking-wider text-foreground uppercase transition-colors hover:border-primary"
-        >
-          <SlidersHorizontal className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
-          <span>Filters</span>
-        </button>
-      </div>
-
-      {/* Desktop 260px Sticky Sidebar */}
-      <aside
-        aria-label="Product Filters"
-        className="sticky top-24 hidden w-[260px] shrink-0 self-start lg:flex lg:flex-col"
+      <section
+        aria-label="Filter dan Urutkan"
+        className="sticky top-[56px] z-30 border-b border-border bg-background px-4 py-3 lg:hidden"
       >
-        {filterContent}
-      </aside>
+        <div className="grid grid-cols-2 gap-2">
+          {/* Left: Filter Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <SlidersHorizontal
+              className="h-4 w-4 stroke-[1.5]"
+              aria-hidden="true"
+            />
+            <span>Filter</span>
+            {activeCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold leading-none text-white tabular-nums">
+                {activeCount}
+              </span>
+            )}
+          </button>
 
-      {/* Mobile Filter Drawer */}
+          {/* Right: Sort Dropdown */}
+          <MobileCatalogSortSelect currentSort={currentSort} />
+        </div>
+
+        {/* Active Filter Pills Scroll Row */}
+        <ActiveFilterChips
+          activeParams={activeParams}
+          facets={facets}
+          variant="mobile"
+        />
+      </section>
+
+      {/* Mobile 6-Section Filter Drawer */}
       <Sheet
-        open={mobileOpen}
-        onOpenChange={setMobileOpen}
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
         side="left"
-        title="Filter Sneakers"
-        description="Narrow by availability, brand, silhouette, size & price"
+        title="Filter Sneaker"
+        description="Ketersediaan · Brand · Siluet · Gender · Ukuran EU · Harga"
       >
-        <div className="flex-1 overflow-y-auto px-6 py-4">{filterContent}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          <FilterSectionsBody
+            facets={facets}
+            activeParams={activeParams}
+            form={form}
+            idPrefix="mobile"
+            hideInlinePriceSubmit
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 border-t border-border bg-background px-5 py-3.5">
+          <button
+            type="button"
+            onClick={handleResetAndClose}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={handleApplyAndClose}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
+            Terapkan Filter
+          </button>
+        </div>
       </Sheet>
     </>
+  );
+}
+
+/**
+ * Desktop 260px Sticky Filter Sidebar (`lg:` only).
+ */
+export function FilterSidebar({ facets, activeParams }: FilterSidebarProps) {
+  const form = useCatalogFilterForm(facets, activeParams);
+
+  return (
+    <aside
+      aria-label="Filter Produk"
+      className="sticky top-24 hidden w-[260px] shrink-0 self-start lg:flex lg:flex-col"
+    >
+      <FilterSectionsBody
+        facets={facets}
+        activeParams={activeParams}
+        form={form}
+        idPrefix="desktop"
+      />
+    </aside>
   );
 }
